@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+*.vsix
+*.log
+.DS_Store
+.vscode-test/
+.vsixmanifest
+out/

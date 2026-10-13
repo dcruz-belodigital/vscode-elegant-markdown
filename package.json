@@ -1,0 +1,429 @@
+{
+  "name": "elegant-markdown",
+  "displayName": "Elegant Markdown",
+  "description": "A simple Markdown styler for VS Code's built-in preview, with elegant themes and easy customization.",
+  "version": "0.1.0",
+  "publisher": "personal",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dcruz-belodigital/vscode-elegant-markdown.git"
+  },
+  "homepage": "https://github.com/dcruz-belodigital/vscode-elegant-markdown#readme",
+  "bugs": {
+    "url": "https://github.com/dcruz-belodigital/vscode-elegant-markdown/issues"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=22"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "styler",
+    "css",
+    "theme",
+    "typography",
+    "checkbox",
+    "reading"
+  ],
+  "galleryBanner": {
+    "color": "#191f1c",
+    "theme": "dark"
+  },
+  "main": "./out/extension.cjs",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onWebviewPanel:elegantMarkdown.preview"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "markdown.previewStyles": [
+      "./style.css"
+    ],
+    "markdown.previewScripts": [
+      "./out/native-preview.js"
+    ],
+    "markdown.markdownItPlugins": true,
+    "commands": [
+      {
+        "command": "elegantMarkdown.openPreview",
+        "title": "Open Preview",
+        "category": "Elegant Markdown",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "elegantMarkdown.openPreviewToSide",
+        "title": "Open Preview to the Side",
+        "category": "Elegant Markdown",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "elegantMarkdown.selectTheme",
+        "title": "Select Theme",
+        "category": "Elegant Markdown",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "elegantMarkdown.customize",
+        "title": "Customize Theme",
+        "category": "Elegant Markdown",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "elegantMarkdown.openSettings",
+        "title": "Open Settings",
+        "category": "Elegant Markdown"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "elegantMarkdown.openPreviewToSide",
+          "when": "editorLangId == markdown",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "elegantMarkdown.openPreviewToSide",
+          "when": "editorLangId == markdown",
+          "group": "navigation@10"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "elegantMarkdown.openPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "elegantMarkdown.openPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == markdown"
+      }
+    ],
+    "configuration": {
+      "title": "Elegant Markdown",
+      "properties": {
+        "elegantMarkdown.theme": {
+          "type": "string",
+          "enum": [
+            "elegant",
+            "paper",
+            "midnight",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "Warm paper, green accents, and editorial serif headings.",
+            "Clean pages, blue accents, and modern sans serif headings.",
+            "Charcoal pages, lavender accents, and understated typography.",
+            "Your own theme, built on any of the three presets."
+          ],
+          "default": "elegant",
+          "scope": "resource",
+          "description": "Theme for Elegant Markdown and the built-in Markdown preview."
+        },
+        "elegantMarkdown.appearance": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "description": "Follow VS Code, or use a light or dark page. High contrast always follows VS Code."
+        },
+        "elegantMarkdown.tasks.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Allow checking and unchecking tasks in the Elegant Markdown preview."
+        },
+        "elegantMarkdown.tasks.autoSave": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Save the source file after checkbox edits. Otherwise edits follow normal VS Code save behavior. Untitled documents are never auto-saved."
+        },
+        "elegantMarkdown.custom": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "additionalProperties": false,
+          "markdownDescription": "Custom theme overrides. Use **Elegant Markdown: Customize Theme** for a visual editor. Select the `custom` theme to apply these values.",
+          "properties": {
+            "typography": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fontSize": {
+                  "type": "number",
+                  "minimum": 12,
+                  "maximum": 32
+                },
+                "lineHeight": {
+                  "type": "number",
+                  "minimum": 1.2,
+                  "maximum": 2.4
+                },
+                "headingScale": {
+                  "type": "number",
+                  "minimum": 0.7,
+                  "maximum": 1.6
+                },
+                "letterSpacing": {
+                  "type": "number",
+                  "minimum": -0.05,
+                  "maximum": 0.15
+                },
+                "bodyFont": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "headingFont": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "codeFont": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            },
+            "layout": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "readingWidth": {
+                  "type": "number",
+                  "minimum": 320,
+                  "maximum": 1400
+                },
+                "pagePadding": {
+                  "type": "number",
+                  "minimum": 12,
+                  "maximum": 100
+                },
+                "paragraphSpacing": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 2.5
+                },
+                "borderRadius": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 28
+                }
+              }
+            },
+            "colors": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "background": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "heading": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "muted": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "link": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "border": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "surface": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "surfaceAlt": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "codeBackground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "quoteBackground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "completedTask": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "highlightBackground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "highlightText": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                }
+              }
+            },
+            "darkColors": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "background": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "heading": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "muted": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "link": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "border": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "surface": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "surfaceAlt": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "codeBackground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "quoteBackground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "completedTask": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "highlightBackground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                },
+                "highlightText": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "A six-digit hex color, such as #37775e."
+                }
+              }
+            },
+            "baseTheme": {
+              "type": "string",
+              "enum": [
+                "elegant",
+                "paper",
+                "midnight"
+              ],
+              "default": "elegant"
+            },
+            "css": {
+              "type": "string",
+              "default": "",
+              "maxLength": 20000,
+              "description": "Additional CSS for the custom theme. Use .markdown-body to style content. CSS is ignored in Restricted Mode."
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "dev": "code --new-window --extensionDevelopmentPath=. samples/elegant.md",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:static": "node --test tests/renderer.test.mjs tests/themes.test.mjs tests/extension.test.mjs tests/dom.test.mjs",
+    "test:browser": "node --test tests/preview.test.mjs",
+    "test:setup": "playwright install chromium",
+    "vscode:prepublish": "npm run build && npm run check",
+    "package": "node scripts/package.mjs",
+    "package:files": "vsce ls --no-dependencies",
+    "verify:vsix": "node scripts/verify-vsix.mjs",
+    "package:offline": "node scripts/package-offline.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "14.1.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.0.0",
+    "esbuild": "0.25.9",
+    "playwright": "1.63.0",
+    "jsdom": "23.0.1"
+  }
+}

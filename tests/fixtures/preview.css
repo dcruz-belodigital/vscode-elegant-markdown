@@ -1,0 +1,14 @@
+/* Minimal standard preview baseline. For a check against the installed
+   VS Code CSS, set VSCODE_MARKDOWN_CSS to its media/markdown.css file. */
+html, body {
+  font-family: sans-serif;
+  font-size: 14px;
+  padding: 0 26px;
+  line-height: 22px;
+  word-wrap: break-word;
+}
+body { padding-top: 1em; }
+h1, h2, h3, h4, h5, h6, p, ol, ul, pre { margin-top: 0; }
+h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+pre, table { overflow: auto; }
+img { max-width: 100%; }

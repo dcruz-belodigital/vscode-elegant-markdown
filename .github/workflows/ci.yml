@@ -1,0 +1,25 @@
+name: Verify extension
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run build
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run package
+      - run: npm run verify:vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elegant-markdown-vsix
+          path: dist/elegant-markdown-*.vsix

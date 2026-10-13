@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inflateRawSync } from 'node:zlib';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Read the ZIP central directory with Node alone, so this artifact check does
+// not depend on packaging tooling. VSIX files use ordinary, non-ZIP64 ZIPs.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const project = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+const path = process.argv[2] ?? resolve(root, 'dist', `${project.name}-${project.version}.vsix`);
+const zip = readFileSync(path);
+let end = zip.length - 22;
+while (end >= Math.max(0, zip.length - 65557) && zip.readUInt32LE(end) !== 0x06054b50) end--;
+assert.ok(end >= 0, 'Missing ZIP end record.');
+let offset = zip.readUInt32LE(end + 16);
+const entries = new Map();
+for (let n = 0; n < zip.readUInt16LE(end + 10); n++) {
+  assert.equal(zip.readUInt32LE(offset), 0x02014b50);
+  const method = zip.readUInt16LE(offset + 10);
+  const compressedSize = zip.readUInt32LE(offset + 20);
+  const nameSize = zip.readUInt16LE(offset + 28);
+  const extraSize = zip.readUInt16LE(offset + 30);
+  const commentSize = zip.readUInt16LE(offset + 32);
+  const local = zip.readUInt32LE(offset + 42);
+  assert.equal(zip.readUInt32LE(local), 0x04034b50);
+  const name = zip.subarray(offset + 46, offset + 46 + nameSize).toString();
+  const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+  const data = zip.subarray(start, start + compressedSize);
+  assert.ok(method === 0 || method === 8, `Unsupported ZIP method ${method}`);
+  entries.set(name.toLowerCase(), method === 8 ? inflateRawSync(data) : data);
+  offset += 46 + nameSize + extraSize + commentSize;
+}
+for (const name of ['[content_types].xml', 'extension.vsixmanifest', 'extension/package.json',
+  'extension/style.css', 'extension/readme.md', 'extension/changelog.md',
+  'extension/license.txt', 'extension/samples/elegant.md', 'extension/samples/atelier.svg',
+  'extension/out/extension.cjs', 'extension/out/preview.js', 'extension/out/native-preview.js',
+  'extension/out/third-party-notices.txt', 'extension/media/preview.css', 'extension/media/icon.png']) {
+  assert.ok(entries.has(name), `Missing VSIX asset: ${name}`);
+}
+const packaged = JSON.parse(entries.get('extension/package.json'));
+assert.equal(packaged.name, project.name);
+assert.equal(packaged.publisher, project.publisher);
+assert.equal(packaged.version, project.version);
+assert.equal(`${packaged.publisher}.${packaged.name}`, 'personal.elegant-markdown');
+assert.equal(packaged.displayName, 'Elegant Markdown');
+assert.equal(packaged.extensionDependencies, undefined);
+assert.equal(packaged.main, './out/extension.cjs');
+for (const name of ['style.css', 'out/extension.cjs', 'out/preview.js', 'out/native-preview.js',
+  'out/THIRD-PARTY-NOTICES.txt', 'media/preview.css', 'media/icon.png', 'README.md', 'CHANGELOG.md']) {
+  assert.deepEqual(entries.get(`extension/${name.toLowerCase()}`), readFileSync(resolve(root, name)), `Packaged asset differs: ${name}`);
+}
+assert.match(entries.get('extension.vsixmanifest').toString(), /Id="elegant-markdown"/);
+assert.match(entries.get('extension.vsixmanifest').toString(), /Publisher="personal"/);
+assert.match(entries.get('extension.vsixmanifest').toString(), /ExecutesCode" Value="true"/);
+for (const name of entries.keys()) {
+  assert.ok(!/^extension\/(node_modules|src|tests|scripts|dist|\.vscode|\.github|docs)\//.test(name),
+    `Development content leaked into VSIX: ${name}`);
+}
+console.log(`VSIX verified (${entries.size} files, ${zip.length} bytes): ${path}`);

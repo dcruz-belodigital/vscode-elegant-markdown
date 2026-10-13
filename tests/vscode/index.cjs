@@ -1,0 +1,21 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vscode = require('vscode');
+exports.run = async () => {
+  const root = path.resolve(__dirname, '../..');
+  const extension = vscode.extensions.getExtension('personal.elegant-markdown');
+  assert.ok(extension, 'Development extension was not found.');
+  await extension.activate();
+  assert.ok(extension.isActive);
+  const commands = await vscode.commands.getCommands();
+  for (const name of ['openPreview', 'openPreviewToSide', 'selectTheme', 'customize', 'openSettings']) assert.ok(commands.includes(`elegantMarkdown.${name}`));
+  const document = await vscode.workspace.openTextDocument({ language: 'markdown', content: '# Elegant smoke test\n\n- [ ] A task\n- [x] Another task' });
+  await vscode.window.showTextDocument(document);
+  const html = await vscode.commands.executeCommand('markdown.api.render', document.getText());
+  assert.match(html, /em-native-settings/);
+  assert.match(html, /task-list-item-checkbox/);
+  await vscode.commands.executeCommand('elegantMarkdown.openPreviewToSide', document.uri);
+  fs.mkdirSync(path.join(root, 'test-results'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'test-results/vscode-smoke.json'), JSON.stringify({ passed: true, vscode: vscode.version, extension: extension.id, version: extension.packageJSON.version, checked: ['activation', 'commands', 'native-rendering', 'preview-creation'] }, null, 2));
+};
