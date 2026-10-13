@@ -16,7 +16,11 @@
 - Add an outline, heading links, copy buttons, reading information, source
   navigation, saved preview restoration, safe HTML, and high-contrast support.
 - Bundle the renderer; remove the external checkbox extension dependency.
-- Add an extension icon, a complete README, CI, static/browser/native smoke
+- Keep the preview toolbar compact, with subtle hover states, styling controls
+  first, followed by Outline and a distinct Source action. Omit a custom logo.
+- Make both preview shortcuts work in the Markdown editor and interactive preview,
+  returning to the matching source tab and reusing existing previews.
+- Add a complete README, CI, static/browser/native smoke
   checks, and explicit offline packaging for environments without registry access.
 
 ## 0.0.3

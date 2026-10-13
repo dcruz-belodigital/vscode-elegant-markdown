@@ -13,7 +13,6 @@
   "bugs": {
     "url": "https://github.com/dcruz-belodigital/vscode-elegant-markdown/issues"
   },
-  "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.85.0",
     "node": ">=22"
@@ -68,6 +67,11 @@
         "icon": "$(open-preview)"
       },
       {
+        "command": "elegantMarkdown.togglePreview",
+        "title": "Toggle Preview / Source",
+        "category": "Elegant Markdown"
+      },
+      {
         "command": "elegantMarkdown.selectTheme",
         "title": "Select Theme",
         "category": "Elegant Markdown",
@@ -103,16 +107,17 @@
     },
     "keybindings": [
       {
-        "command": "elegantMarkdown.openPreview",
+        "command": "elegantMarkdown.togglePreview",
         "key": "ctrl+shift+v",
         "mac": "cmd+shift+v",
-        "when": "editorLangId == markdown"
+        "when": "editorLangId == markdown || activeWebviewPanelId == 'elegantMarkdown.preview'"
       },
       {
-        "command": "elegantMarkdown.openPreviewToSide",
+        "command": "elegantMarkdown.togglePreview",
         "key": "ctrl+k v",
         "mac": "cmd+k v",
-        "when": "editorLangId == markdown"
+        "args": { "toSide": true },
+        "when": "editorLangId == markdown || activeWebviewPanelId == 'elegantMarkdown.preview'"
       }
     ],
     "configuration": {

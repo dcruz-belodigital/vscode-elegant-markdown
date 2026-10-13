@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire, Module } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const MarkdownIt = require('markdown-it');
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 function setup(source = '- [ ] Pending\r\n- [X] Done', initial = {}) {
-  const commands = new Map(), panels = [], changes = [], writes = [], notifications = [];
+  const commands = new Map(), panels = [], changes = [], writes = [], notifications = [], sourceShows = [];
   const handlers = {};
   class Uri {
     constructor(value) { this.value = value; const url = new URL(value); this.scheme = url.protocol.slice(0, -1); this.path = decodeURIComponent(url.pathname); }
@@ -16,14 +18,17 @@ function setup(source = '- [ ] Pending\r\n- [X] Done', initial = {}) {
   }
   class Range { constructor(line, column, endLine, endColumn) { this.start = { line, character: column }; this.end = { line: endLine, character: endColumn }; } }
   class WorkspaceEdit { edits = []; replace(uri, range, text) { this.edits.push({ uri, range, text }); } }
+  class TabInputText { constructor(uri) { this.uri = uri; } }
   const uri = Uri.parse('file:///workspace/test.md');
   const document = { uri, languageId: 'markdown', version: 1, isUntitled: false, getText: () => source, lineAt: line => ({ text: source.split(/\r?\n/)[line] }), get lineCount() { return source.split(/\r?\n/).length; }, save: async () => { document.saves++; return true; }, saves: 0 };
+  const documents = new Map([[uri.toString(), document]]);
+  const sourceEditor = { document, viewColumn: 1, selection: { active: { line: 1, character: 4 } } };
   const global = { theme: 'elegant', appearance: 'auto', custom: {}, ...initial }, workspace = {}, folder = {};
   const config = { get: key => folder[key] ?? workspace[key] ?? global[key], inspect: key => ({ globalValue: global[key], workspaceValue: workspace[key], workspaceFolderValue: folder[key] }), update: async (key, value, target) => { ({ 1: global, 2: workspace, 3: folder })[target][key] = value; writes.push({ key, value, target }); handlers.config?.({ affectsConfiguration: () => true }); } };
   const event = name => callback => { handlers[name] = callback; return { dispose() {} }; };
   const vscode = {
-    Uri, Range, WorkspaceEdit, ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 }, ViewColumn: { Active: -1, Beside: -2, One: 1 },
-    workspace: { isTrusted: true, workspaceFolders: [{ uri: Uri.parse('file:///workspace') }], getWorkspaceFolder: () => ({}), getConfiguration: () => config, openTextDocument: async requested => { assert.equal(requested.toString(), uri.toString()); return document; }, fs: { isWritableFileSystem: () => true },
+    Uri, Range, WorkspaceEdit, TabInputText, ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 }, ViewColumn: { Active: -1, Beside: -2, One: 1 },
+    workspace: { isTrusted: true, workspaceFolders: [{ uri: Uri.parse('file:///workspace') }], getWorkspaceFolder: () => ({}), getConfiguration: () => config, openTextDocument: async requested => { assert.ok(documents.has(requested.toString())); return documents.get(requested.toString()); }, fs: { isWritableFileSystem: () => true },
       applyEdit: async edit => {
         changes.push(edit);
         if (vscode.rejectEdit) return false;
@@ -36,9 +41,22 @@ function setup(source = '- [ ] Pending\r\n- [X] Done', initial = {}) {
       }, onDidChangeTextDocument: event('change'), onDidChangeConfiguration: event('config'), onDidGrantWorkspaceTrust: event('trust')
     },
     commands: { registerCommand: (name, callback) => { commands.set(name, callback); return { dispose() {} }; }, executeCommand: async () => {} },
-    window: { activeTextEditor: { document, viewColumn: 1 }, showErrorMessage: async text => notifications.push(text), showWarningMessage: async text => notifications.push(text), showInformationMessage: async text => notifications.push(text), onDidChangeActiveTextEditor: event('editor'), registerWebviewPanelSerializer: () => ({ dispose() {} }),
-      createWebviewPanel: () => {
-        const panel = { active: true, webview: { cspSource: 'https://webview.example', asWebviewUri: resource => ({ toString: () => `https://webview.example${resource.path}` }), postMessage: async message => { panel.messages.push(message); return true; }, onDidReceiveMessage: callback => { panel.receive = callback; return { dispose() {} }; } }, messages: [], onDidDispose() {}, reveal() {}, dispose() {} };
+    window: { activeTextEditor: sourceEditor, visibleTextEditors: [sourceEditor], tabGroups: { all: [{ viewColumn: 1, tabs: [{ input: new TabInputText(uri) }] }] }, showErrorMessage: async text => notifications.push(text), showWarningMessage: async text => notifications.push(text), showInformationMessage: async text => notifications.push(text), onDidChangeActiveTextEditor: event('editor'), registerWebviewPanelSerializer: (type, serializer) => { handlers.serializer = serializer; return { dispose() {} }; },
+      showTextDocument: async (document, options) => {
+        sourceShows.push({ document, options });
+        for (const panel of panels) panel.active = false;
+        const editor = document === sourceEditor.document ? sourceEditor : { document, selection: { active: { line: 0, character: 0 } } };
+        editor.viewColumn = options.viewColumn;
+        vscode.window.activeTextEditor = editor;
+        vscode.window.visibleTextEditors = [editor];
+        return editor;
+      },
+      createWebviewPanel: (type, title, column) => {
+        for (const other of panels) other.active = false;
+        const sourceColumn = vscode.window.activeTextEditor?.viewColumn || 1;
+        const panel = { active: true, viewColumn: column === -1 ? sourceColumn : column === -2 ? sourceColumn + 1 : column, webview: { cspSource: 'https://webview.example', asWebviewUri: resource => ({ toString: () => `https://webview.example${resource.path}` }), postMessage: async message => { panel.messages.push(message); return true; }, onDidReceiveMessage: callback => { panel.receive = callback; return { dispose() {} }; } }, messages: [], onDidDispose() {}, reveal() { for (const other of panels) other.active = false; panel.active = true; vscode.window.activeTextEditor = undefined; }, dispose() {} };
+        vscode.window.activeTextEditor = undefined;
+        vscode.window.visibleTextEditors = vscode.window.visibleTextEditors.filter(editor => editor.viewColumn !== panel.viewColumn);
         panels.push(panel); return panel;
       }
     }, env: { clipboard: { writeText: async () => {} } }
@@ -52,8 +70,88 @@ function setup(source = '- [ ] Pending\r\n- [X] Done', initial = {}) {
   const send = async message => { panels[0].receive(message); for (let i = 0; i < 8; i++) await tick(); };
   const open = async () => { await commands.get('elegantMarkdown.openPreview')(); return panels[0]; };
   const initialState = panel => JSON.parse(panel.webview.html.match(/<script id="em-bootstrap"[^>]*>(.*?)<\/script>/s)[1]);
-  return { vscode, api, document, commands, panels, changes, writes, global, workspace, folder, notifications, send, open, initialState };
+  const pressShortcut = mac => {
+    const binding = manifest.contributes.keybindings.find(binding => binding.mac === mac);
+    assert.ok(commands.has(binding.command), `Shortcut command is not registered: ${binding.command}`);
+    return commands.get(binding.command)(binding.args);
+  };
+  return { vscode, api, document, documents, sourceEditor, sourceShows, handlers, commands, panels, changes, writes, global, workspace, folder, notifications, send, open, initialState, pressShortcut };
 }
+
+test('both Markdown shortcuts are enabled for the Elegant preview as well as source editors', () => {
+  for (const mac of ['cmd+shift+v', 'cmd+k v']) {
+    const binding = manifest.contributes.keybindings.find(binding => binding.mac === mac);
+    assert.match(binding.when, /editorLangId == markdown/);
+    assert.match(binding.when, /activeWebviewPanelId == ['"]?elegantMarkdown\.preview['"]?/);
+  }
+});
+
+test('the preview shortcut repeatedly returns to the original editor and reuses its preview', async () => {
+  const app = setup();
+  const selection = app.sourceEditor.selection;
+  await app.pressShortcut('cmd+shift+v');
+  const panel = app.panels[0];
+  assert.equal(app.vscode.window.activeTextEditor, undefined);
+  for (let i = 0; i < 3; i++) {
+    await app.pressShortcut('cmd+shift+v');
+    assert.equal(app.vscode.window.activeTextEditor, app.sourceEditor);
+    assert.equal(app.sourceEditor.selection, selection);
+    assert.equal(app.sourceShows.at(-1).options.viewColumn, 1);
+    assert.equal(app.sourceShows.at(-1).options.preserveFocus, false);
+    await app.pressShortcut('cmd+shift+v');
+    assert.equal(panel.active, true);
+    assert.equal(app.panels.length, 1);
+  }
+  assert.equal(app.changes.length, 0);
+  assert.equal(app.document.saves, 0);
+});
+
+test('the side shortcut focuses source again and reuses the existing side preview', async () => {
+  const app = setup();
+  await app.pressShortcut('cmd+k v');
+  assert.equal(app.panels[0].viewColumn, 2);
+  await app.pressShortcut('cmd+k v');
+  assert.equal(app.sourceShows.at(-1).document, app.document);
+  assert.equal(app.sourceShows.at(-1).options.viewColumn, 1);
+  await app.pressShortcut('cmd+k v');
+  assert.equal(app.panels.length, 1);
+  assert.equal(app.panels[0].active, true);
+});
+
+test('toggling an active preview returns its document even when another editor reference is stale', async () => {
+  const app = setup();
+  await app.open();
+  const other = { ...app.document, uri: app.vscode.Uri.parse('file:///workspace/other.md') };
+  app.documents.set(other.uri.toString(), other);
+  await app.commands.get('elegantMarkdown.openPreview')(other.uri);
+  app.vscode.window.activeTextEditor = app.sourceEditor;
+  await app.pressShortcut('cmd+shift+v');
+  assert.equal(app.sourceShows.at(-1).document, other);
+  assert.equal(app.panels.length, 2);
+});
+
+test('returning to source finds its moved editor tab instead of opening a duplicate in the old group', async () => {
+  const app = setup();
+  await app.open();
+  app.vscode.window.visibleTextEditors = [];
+  app.vscode.window.tabGroups.all = [{ viewColumn: 3, tabs: [{ input: new app.vscode.TabInputText(app.document.uri) }] }];
+  await app.pressShortcut('cmd+shift+v');
+  assert.equal(app.sourceShows.at(-1).options.viewColumn, 3);
+});
+
+test('a restored preview reopens a closed source in its current group with the fresh document', async () => {
+  const app = setup();
+  const panel = app.vscode.window.createWebviewPanel('elegantMarkdown.preview', 'Restored', 3);
+  await app.handlers.serializer.deserializeWebviewPanel(panel, { uri: app.document.uri.toString() });
+  app.vscode.window.visibleTextEditors = [];
+  app.vscode.window.tabGroups.all = [];
+  app.document.isClosed = true;
+  const reopened = { ...app.document, isClosed: false, version: 8 };
+  app.documents.set(reopened.uri.toString(), reopened);
+  await app.pressShortcut('cmd+shift+v');
+  assert.equal(app.sourceShows.at(-1).document, reopened);
+  assert.equal(app.sourceShows.at(-1).options.viewColumn, 3);
+});
 
 test('preview check and uncheck edit one source character, retain CRLF, and remain unsaved by default', async () => {
   const app = setup(); const panel = await app.open(); const state = app.initialState(panel);

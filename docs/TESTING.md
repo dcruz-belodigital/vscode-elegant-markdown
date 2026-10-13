@@ -32,7 +32,9 @@ Screenshots are written to `test-results/`.
 
 1. Press F5. The development host opens `samples/elegant.md`.
 2. Open the Elegant Markdown preview using the title icon, both shortcuts, and
-   the commands. Check a task with a mouse and with Tab/Space; verify the correct
+   the commands. Press each shortcut again from the focused preview to return to
+   source, then once more to reuse its preview. Test multiple Markdown documents,
+   moved source tabs, and restored previews. Check a task with a mouse and with Tab/Space; verify the correct
    source line changes. Use Source, then Undo and Redo. Save and reopen the file.
 3. Repeat with nested, numbered, quoted, loose, uppercase, repeated-label, and
    CRLF tasks. Code examples must not get source checkboxes. Test an untitled

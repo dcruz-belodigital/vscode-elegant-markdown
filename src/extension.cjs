@@ -14,7 +14,8 @@ function activate(context) {
     return resolveSettings({ theme: config.get('theme'), appearance: config.get('appearance'), custom: config.get('custom'), tasksEnabled: config.get('tasks.enabled'), autoSave: config.get('tasks.autoSave'), trusted: vscode.workspace.isTrusted });
   };
   const register = (name, callback) => context.subscriptions.push(vscode.commands.registerCommand(`elegantMarkdown.${name}`, callback));
-  const currentUri = resource => resource instanceof vscode.Uri ? resource : vscode.window.activeTextEditor?.document.languageId === 'markdown' ? vscode.window.activeTextEditor.document.uri : [...previews].find(preview => preview.panel.active)?.document.uri || lastDocument;
+  const activePreview = () => [...previews].find(preview => !preview.disposed && preview.panel.active);
+  const currentUri = resource => resource instanceof vscode.Uri ? resource : activePreview()?.document.uri || (vscode.window.activeTextEditor?.document.languageId === 'markdown' ? vscode.window.activeTextEditor.document.uri : lastDocument);
   const targetFor = (scope, uri) => scope === 'folder' && vscode.workspace.getWorkspaceFolder(uri) ? vscode.ConfigurationTarget.WorkspaceFolder : scope === 'workspace' && vscode.workspace.workspaceFolders?.length ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
 
   function resolveLocal(source, uri) {
@@ -24,7 +25,13 @@ function activate(context) {
   }
 
   async function showSource(preview, line) {
-    const editor = await vscode.window.showTextDocument(preview.document, { viewColumn: preview.sourceColumn || vscode.ViewColumn.One, preserveFocus: false });
+    if (preview.document.isClosed) preview.document = await vscode.workspace.openTextDocument(preview.document.uri);
+    const uri = preview.document.uri.toString();
+    const visibleSource = vscode.window.visibleTextEditors.find(editor => editor.document.uri.toString() === uri);
+    const sourceGroup = vscode.window.tabGroups.all.find(group => group.tabs.some(tab => tab.input instanceof vscode.TabInputText && tab.input.uri.toString() === uri));
+    const viewColumn = visibleSource?.viewColumn ?? sourceGroup?.viewColumn ?? preview.sourceColumn ?? preview.panel.viewColumn ?? vscode.ViewColumn.One;
+    preview.sourceColumn = viewColumn;
+    const editor = await vscode.window.showTextDocument(preview.document, { viewColumn, preserveFocus: false });
     if (Number.isInteger(line) && line >= 0 && line < preview.document.lineCount) {
       const position = new vscode.Position(line, 0);
       editor.selection = new vscode.Selection(position, position);
@@ -141,21 +148,29 @@ function activate(context) {
   async function open(resource, toSide = false, customOpen = false) {
     const uri = currentUri(resource);
     if (!uri) return vscode.window.showInformationMessage('Open a Markdown file to use Elegant Markdown.');
+    const sourceEditor = vscode.window.activeTextEditor;
+    const sourceColumn = sourceEditor?.document.uri.toString() === uri.toString() ? sourceEditor.viewColumn : undefined;
     const document = await vscode.workspace.openTextDocument(uri);
     if (document.languageId !== 'markdown') return vscode.window.showInformationMessage('Elegant Markdown previews Markdown files.');
     const existing = [...previews].find(preview => preview.document.uri.toString() === uri.toString());
     if (existing) {
+      existing.document = document;
+      if (sourceColumn !== undefined) existing.sourceColumn = sourceColumn;
       existing.panel.reveal(toSide ? vscode.ViewColumn.Beside : undefined);
+      render(existing);
       if (customOpen) await existing.panel.webview.postMessage({ type: 'customize' });
       return;
     }
-    const sourceColumn = vscode.window.activeTextEditor?.viewColumn;
     const panel = vscode.window.createWebviewPanel('elegantMarkdown.preview', 'Elegant Markdown', toSide ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true });
     attach(panel, document, { customOpen, sourceColumn });
   }
 
   register('openPreview', uri => open(uri));
   register('openPreviewToSide', uri => open(uri, true));
+  register('togglePreview', options => {
+    const preview = activePreview();
+    return preview ? showSource(preview) : open(undefined, options?.toSide === true);
+  });
   register('customize', uri => open(uri, true, true));
   register('openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', '@ext:personal.elegant-markdown'));
   register('selectTheme', async () => {

@@ -17,13 +17,17 @@ function shell({ nonce, cspSource, stylesheet, chromeStyle, script, payload }) {
 <title>Elegant Markdown</title><link rel="stylesheet" href="${escape(stylesheet)}"><link rel="stylesheet" href="${escape(chromeStyle)}"><style id="em-custom-css"></style></head>
 <body class="vscode-body em-preview">
 <header class="em-toolbar" aria-label="Preview controls">
-  <div class="em-brand"><span class="em-monogram" aria-hidden="true">e<span>.</span></span><span>Elegant <span class="em-brand-secondary">Markdown</span></span></div>
+  <div class="em-brand">Elegant Markdown</div>
   <div class="em-toolbar-actions">
+    <div class="em-styling-controls" role="group" aria-label="Reading style">
     <label class="em-sr-only" for="em-theme">Reading theme</label><select id="em-theme" title="Reading theme"><option value="elegant">Elegant</option><option value="paper">Paper</option><option value="midnight">Midnight</option><option value="custom">Custom</option></select>
     <label class="em-sr-only" for="em-appearance">Appearance</label><select id="em-appearance" title="Page appearance"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <button id="em-customize" type="button" aria-controls="em-customizer" aria-expanded="false" title="Customize typography, colors, and spacing">Customize</button>
+    </div>
+    <div class="em-navigation-controls" role="group" aria-label="Document navigation">
     <button id="em-outline-toggle" type="button" aria-controls="em-outline" aria-expanded="false" title="Document outline">Outline</button>
-    <button id="em-source" type="button" title="Open the Markdown source">Source</button>
-    <button id="em-customize" class="em-primary" type="button" aria-controls="em-customizer" aria-expanded="false">Customize</button>
+    <button id="em-source" class="em-source" type="button" title="Open this Markdown file in the source editor" aria-label="Open Markdown source in the editor"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 4-4 4 4 4m6-8 4 4-4 4M9.5 2.5l-3 11"/></svg><span>Source</span></button>
+    </div>
   </div>
 </header>
 <div class="em-layout">

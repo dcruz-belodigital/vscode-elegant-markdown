@@ -35,7 +35,7 @@ for (const name of ['[content_types].xml', 'extension.vsixmanifest', 'extension/
   'extension/style.css', 'extension/readme.md', 'extension/changelog.md',
   'extension/license.txt', 'extension/samples/elegant.md', 'extension/samples/atelier.svg',
   'extension/out/extension.cjs', 'extension/out/preview.js', 'extension/out/native-preview.js',
-  'extension/out/third-party-notices.txt', 'extension/media/preview.css', 'extension/media/icon.png']) {
+  'extension/out/third-party-notices.txt', 'extension/media/preview.css']) {
   assert.ok(entries.has(name), `Missing VSIX asset: ${name}`);
 }
 const packaged = JSON.parse(entries.get('extension/package.json'));
@@ -47,12 +47,33 @@ assert.equal(packaged.displayName, 'Elegant Markdown');
 assert.equal(packaged.extensionDependencies, undefined);
 assert.equal(packaged.main, './out/extension.cjs');
 for (const name of ['style.css', 'out/extension.cjs', 'out/preview.js', 'out/native-preview.js',
-  'out/THIRD-PARTY-NOTICES.txt', 'media/preview.css', 'media/icon.png', 'README.md', 'CHANGELOG.md']) {
-  assert.deepEqual(entries.get(`extension/${name.toLowerCase()}`), readFileSync(resolve(root, name)), `Packaged asset differs: ${name}`);
+  'out/THIRD-PARTY-NOTICES.txt', 'media/preview.css', 'README.md', 'CHANGELOG.md', ...(project.icon ? [project.icon] : [])]) {
+  const packagedAsset = entries.get(`extension/${name.toLowerCase()}`);
+  const sourceAsset = readFileSync(resolve(root, name));
+  if (name === 'README.md' || name === 'CHANGELOG.md') {
+    // vsce expands relative Markdown links for the extension details page.
+    // Accept that precise transformation while checking all document text.
+    const source = sourceAsset.toString();
+    let packagedText = packagedAsset.toString();
+    const repository = project.repository?.url?.replace(/\.git$/, '');
+    if (repository) for (const match of source.matchAll(/\]\(([^\s)]+)\)/g)) {
+      if (/^(?:[a-z][a-z\d+.-]*:|#|\/)/i.test(match[1])) continue;
+      for (const branch of ['main', 'HEAD']) {
+        const expanded = new URL(match[1], `${repository}/blob/${branch}/`).toString();
+        packagedText = packagedText.replaceAll(`](${expanded})`, match[0]);
+      }
+    }
+    assert.equal(packagedText, source, `Packaged document differs: ${name}`);
+  } else assert.deepEqual(packagedAsset, sourceAsset, `Packaged asset differs: ${name}`);
 }
 assert.match(entries.get('extension.vsixmanifest').toString(), /Id="elegant-markdown"/);
 assert.match(entries.get('extension.vsixmanifest').toString(), /Publisher="personal"/);
 assert.match(entries.get('extension.vsixmanifest').toString(), /ExecutesCode" Value="true"/);
+if (!project.icon) {
+  assert.equal(packaged.icon, undefined);
+  assert.ok(!entries.has('extension/media/icon.png'), 'An unused logo was included in the VSIX.');
+  assert.doesNotMatch(entries.get('extension.vsixmanifest').toString(), /<Icon>|Microsoft\.VisualStudio\.Services\.Icons\.Default/);
+}
 for (const name of entries.keys()) {
   assert.ok(!/^extension\/(node_modules|src|tests|scripts|dist|\.vscode|\.github|docs)\//.test(name),
     `Development content leaked into VSIX: ${name}`);

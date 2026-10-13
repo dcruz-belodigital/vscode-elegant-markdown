@@ -211,5 +211,13 @@ window.addEventListener('message', event => {
 });
 new MutationObserver(applyTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 matchMedia('(forced-colors: active)').addEventListener('change', applyTheme);
+// Keep the side panels aligned when the compact toolbar wraps in a narrow pane.
+function syncToolbarHeight() {
+  const height = Math.ceil($('.em-toolbar').getBoundingClientRect().height);
+  if (height > 0) document.documentElement.style.setProperty('--em-toolbar-height', `${height}px`);
+}
+if (typeof ResizeObserver === 'function') new ResizeObserver(syncToolbarHeight).observe($('.em-toolbar'));
+else window.addEventListener('resize', syncToolbarHeight);
 startCustom(); render(); panels();
+syncToolbarHeight();
 requestAnimationFrame(() => scrollTo(0, savedState.scroll || 0));

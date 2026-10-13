@@ -8,20 +8,28 @@ was not exercised here.
 
 - `npm run build` bundled the extension host, interactive preview, and native
   preview script with esbuild and generated bundled dependency license notices.
-- `npm run check` passed manifest identity, syntax, local assets, icon dimensions,
+- `npm run check` passed manifest identity, syntax, local assets,
   and stylesheet checks.
-- **29 static/DOM checks passed.** They cover Markdown task source mapping,
+- **35 static/DOM checks passed.** They cover Markdown task source mapping,
   nested/quoted/numbered/uppercase/CRLF tasks, one-character edits, stale and
   invalid messages, explicit auto-save, disabled tasks, configuration scopes,
   built-in preview settings, and preset text contrast. The bundled preview script
   also initialized successfully in jsdom and passed checks for HTML sanitization,
   customization messages, immediate typography preview, independent palettes,
   custom CSS, Restricted Mode, theme/reset behavior, task focus, and copy/source
-  navigation.
-- `npm run package:offline` generated
+  navigation. Shortcut regression checks cover both source and preview contexts,
+  repeated toggling, side previews, multiple documents, moved source tabs, and
+  reopening a closed source from a restored preview. These checks use a mocked
+  VS Code API rather than native key presses.
+- `npm run package` used the official `@vscode/vsce` packager to generate
   `dist/elegant-markdown-0.1.0.vsix` from the built runtime assets.
 - `npm run verify:vsix` checked archive contents, manifest identity, runtime assets,
-  bundled licenses, and exact asset bytes against the project.
+  bundled licenses, and exact runtime asset bytes against the project. README and
+  changelog text checks allow vsce's expansion of relative GitHub links.
+- The compact toolbar omits the logo and uses 24px controls in the order Theme,
+  Appearance, Customize, Outline, Source. DOM inspection confirmed this order,
+  the control height, and the Source action's accessible label and code icon.
+- The extension manifest and VSIX contain no custom extension icon.
 - VS Code's CLI **successfully installed** the VSIX into an isolated extension
   directory under `/private/tmp/elegant-markdown-code-extensions` and listed
   **`personal.elegant-markdown@0.1.0`**. No third-party checkbox extension was
@@ -33,13 +41,11 @@ detail, not an extension setting.
 
 ## Environment limitations
 
-The npm registry was unreachable (`ENOTFOUND registry.npmjs.org`). Development
-tools were restored from locally available package caches; cache extraction for
-esbuild and the DOM harness checked tarball integrity. A complete npm lockfile
-could not be generated. The official `@vscode/vsce` packager was unavailable, so
-the included VSIX uses the project's **explicit offline packager** rather than
-claiming a vsce-produced artifact. The regular `npm run package` workflow remains
-available for an online development environment.
+The npm registry was initially unreachable (`ENOTFOUND registry.npmjs.org`), and
+the first VSIX used the explicit offline packager with cached tools. Dependencies
+have since been installed and a lockfile generated. The included VSIX now uses
+the official `@vscode/vsce` packager. The offline packager remains available for
+existing built assets.
 
 **Visual browser checks did not run.** The cached Chromium process exited with
 `SIGTRAP` before any page opened; the available WebKit process also aborted.

@@ -53,11 +53,13 @@ editor's preview icon, or use these shortcuts:
 
 | Action | macOS | Windows / Linux |
 | :--- | :--- | :--- |
-| Open preview | `⌘⇧V` | `Ctrl+Shift+V` |
-| Open beside the source | `⌘K`, then `V` | `Ctrl+K`, then `V` |
+| Toggle source / preview | `⌘⇧V` | `Ctrl+Shift+V` |
+| Open beside the source / return to source | `⌘K`, then `V` | `Ctrl+K`, then `V` |
 
-The extension assigns these shortcuts to its interactive preview. You can change
-or remove them in **Keyboard Shortcuts**. VS Code's **Markdown: Open Preview**
+Press the same shortcut again while the preview is focused to return to its
+Markdown source. Switching back reuses the preview tab and preserves its reading
+state. Side previews remain open while you return to editing. You can change or
+remove these shortcuts in **Keyboard Shortcuts**. VS Code's **Markdown: Open Preview**
 commands remain available for the built-in preview.
 
 ### Three themes, plus yours
@@ -207,6 +209,7 @@ interactive preview. Fenced code is styled but is not syntax-highlighted there.
 | :--- | :--- |
 | **Elegant Markdown: Open Preview** | Read the current Markdown document in the active editor group. |
 | **Elegant Markdown: Open Preview to the Side** | Read alongside the Markdown source. |
+| **Elegant Markdown: Toggle Preview / Source** | Switch between the active preview and its Markdown editor. |
 | **Elegant Markdown: Select Theme** | Choose Elegant, Paper, Midnight, or Custom. |
 | **Elegant Markdown: Customize Theme** | Open the preview and its visual theme editor. |
 | **Elegant Markdown: Open Settings** | Show all extension settings. |
