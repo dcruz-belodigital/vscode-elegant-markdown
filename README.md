@@ -2,6 +2,14 @@
 
 **A simple Markdown styler for VS Code's built-in preview, with elegant themes and easy customization.**
 
+> [!NOTE]
+> **About this project.** Elegant Markdown started with two goals: give VS Code's
+> Markdown preview a nicer, customizable style, and make Markdown files editable
+> from the preview, such as ticking checkboxes. While building it, I realized
+> VS Code already solves the second part with its built-in **Markdown Editor**
+> (**Reopen Editor With… → Markdown Editor**), so the extension's main purpose
+> was kind of lost. It still exists, and it does one thing: it styles the preview.
+
 Elegant Markdown restyles VS Code's own Markdown preview. Open a preview as you
 always do (**Markdown: Open Preview**, `⌘⇧V` / `Ctrl+Shift+V`) and read it in a
 calmer, more comfortable layout. There is no new preview to learn: everything
