@@ -1,4 +1,4 @@
-# Atelier
+# Elegant Markdown
 
 A quiet, editorial reading experience. This document exercises typography, rich
 content, and GitHub-style task lists in the standard Markdown preview.
@@ -8,9 +8,9 @@ content, and GitHub-style task lists in the standard Markdown preview.
 Paragraphs support **strong emphasis**, *italic emphasis*, ~~deleted text~~,
 `inline code`, [a local link](#tasks), and an autolink: <https://code.visualstudio.com>.
 This long paragraph should remain easy to read in a narrow preview beside the
-source editor. Its lines wrap naturally and preserve Atelier's comfortable rhythm
+source editor. Its lines wrap naturally and preserve Elegant Markdown's comfortable rhythm
 without causing the entire document to scroll sideways. A long token also wraps:
-atelier_readability_without_page_overflow_abcdefghijklmnopqrstuvwxyz_0123456789_abcdefghijklmnopqrstuvwxyz_0123456789.
+elegant_markdown_readability_without_page_overflow_abcdefghijklmnopqrstuvwxyz_0123456789_abcdefghijklmnopqrstuvwxyz_0123456789.
 
 ### Third-level heading
 
@@ -99,7 +99,7 @@ A short paragraph beneath a smaller heading.
 
 ```javascript
 function greet(name) {
-  return `Welcome to Atelier, ${name}`;
+  return `Welcome to Elegant Markdown, ${name}`;
 }
 console.log(greet("reader"));
 ```
@@ -122,7 +122,7 @@ An intentionally long preformatted line: abcdefghijklmnopqrstuvwxyz 0123456789 a
 
 ## Images and details
 
-![An Atelier editorial sample in cream and green](atelier.svg)
+![An Elegant Markdown editorial sample in cream and green](elegant.svg)
 
 <details>
 <summary>Expandable note — focus with Tab and toggle with Enter</summary>

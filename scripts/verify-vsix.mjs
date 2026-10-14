@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,33 +33,39 @@ for (let n = 0; n < zip.readUInt16LE(end + 10); n++) {
 }
 for (const name of ['[content_types].xml', 'extension.vsixmanifest', 'extension/package.json',
   'extension/style.css', 'extension/readme.md', 'extension/changelog.md',
-  'extension/license.txt', 'extension/samples/elegant.md', 'extension/samples/atelier.svg',
-  'extension/out/extension.cjs', 'extension/out/preview.js', 'extension/out/native-preview.js',
-  'extension/out/third-party-notices.txt', 'extension/media/preview.css']) {
+  'extension/license.txt', 'extension/samples/elegant.md', 'extension/samples/elegant.svg',
+  'extension/out/extension.cjs', 'extension/out/native-preview.js',
+  'extension/out/third-party-notices.txt']) {
   assert.ok(entries.has(name), `Missing VSIX asset: ${name}`);
 }
 const packaged = JSON.parse(entries.get('extension/package.json'));
 assert.equal(packaged.name, project.name);
 assert.equal(packaged.publisher, project.publisher);
 assert.equal(packaged.version, project.version);
-assert.equal(`${packaged.publisher}.${packaged.name}`, 'personal.elegant-markdown');
+assert.equal(`${packaged.publisher}.${packaged.name}`, 'dcruz-belodigital.elegant-markdown');
 assert.equal(packaged.displayName, 'Elegant Markdown');
 assert.equal(packaged.extensionDependencies, undefined);
 assert.equal(packaged.main, './out/extension.cjs');
-for (const name of ['style.css', 'out/extension.cjs', 'out/preview.js', 'out/native-preview.js',
-  'out/THIRD-PARTY-NOTICES.txt', 'media/preview.css', 'README.md', 'CHANGELOG.md', ...(project.icon ? [project.icon] : [])]) {
+assert.deepEqual(packaged.contributes['markdown.previewStyles'], project.contributes['markdown.previewStyles']);
+assert.ok(packaged.contributes['markdown.previewStyles'].includes('./media/fonts/fonts.css'), 'Native preview font styles are missing.');
+for (const name of readdirSync(resolve(root, 'media/fonts'))) {
+  assert.deepEqual(entries.get(`extension/media/fonts/${name.toLowerCase()}`), readFileSync(resolve(root, 'media/fonts', name)), `Packaged font asset differs: ${name}`);
+}
+for (const name of ['style.css', 'out/extension.cjs', 'out/native-preview.js',
+  'out/THIRD-PARTY-NOTICES.txt', 'README.md', 'CHANGELOG.md', ...(project.icon ? [project.icon] : [])]) {
   const packagedAsset = entries.get(`extension/${name.toLowerCase()}`);
   const sourceAsset = readFileSync(resolve(root, name));
   if (name === 'README.md' || name === 'CHANGELOG.md') {
-    // vsce expands relative Markdown links for the extension details page.
-    // Accept that precise transformation while checking all document text.
+    // vsce expands relative Markdown links (blob/) and images (raw/) for the
+    // extension details page. Accept that precise transformation while
+    // checking all document text.
     const source = sourceAsset.toString();
     let packagedText = packagedAsset.toString();
     const repository = project.repository?.url?.replace(/\.git$/, '');
     if (repository) for (const match of source.matchAll(/\]\(([^\s)]+)\)/g)) {
       if (/^(?:[a-z][a-z\d+.-]*:|#|\/)/i.test(match[1])) continue;
-      for (const branch of ['main', 'HEAD']) {
-        const expanded = new URL(match[1], `${repository}/blob/${branch}/`).toString();
+      for (const kind of ['blob', 'raw']) for (const branch of ['main', 'HEAD']) {
+        const expanded = new URL(match[1], `${repository}/${kind}/${branch}/`).toString();
         packagedText = packagedText.replaceAll(`](${expanded})`, match[0]);
       }
     }
@@ -67,7 +73,7 @@ for (const name of ['style.css', 'out/extension.cjs', 'out/preview.js', 'out/nat
   } else assert.deepEqual(packagedAsset, sourceAsset, `Packaged asset differs: ${name}`);
 }
 assert.match(entries.get('extension.vsixmanifest').toString(), /Id="elegant-markdown"/);
-assert.match(entries.get('extension.vsixmanifest').toString(), /Publisher="personal"/);
+assert.match(entries.get('extension.vsixmanifest').toString(), /Publisher="dcruz-belodigital"/);
 assert.match(entries.get('extension.vsixmanifest').toString(), /ExecutesCode" Value="true"/);
 if (!project.icon) {
   assert.equal(packaged.icon, undefined);

@@ -1,9 +1,11 @@
 /*
  * ELEGANT MARKDOWN
- * A quiet, editorial reading experience for VS Code Markdown Preview.
+ * A calm reading experience for VS Code Markdown Preview.
  *
- * Shared document styling for built-in and interactive previews.
- * Use Elegant Markdown: Customize Theme to edit these tokens visually.
+ * Document styling for VS Code's built-in Markdown preview.
+ * The defaults below are the Clean theme. Elegant, Paper, and Midnight add
+ * editorial details through body[data-em-theme] (section 10).
+ * Set elegantMarkdown.theme to "custom" and use elegantMarkdown.custom to override these tokens.
  */
 
 /* ============================================================
@@ -12,38 +14,45 @@
 
 body.vscode-body {
   /* Typography */
-  --md-font-body: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
-  --md-font-heading: "Iowan Old Style", "Baskerville", "Palatino Linotype",
-    Georgia, serif;
-  --md-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --md-reading-width: 760px;
-  --md-font-size: 17px;
-  --md-line-height: 1.8;
+  --md-font-body: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, Ubuntu, "Droid Sans", sans-serif;
+  --md-font-heading: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, Ubuntu, "Droid Sans", sans-serif;
+  --md-font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --md-reading-width: 880px;
+  --md-font-size: 14px;
+  --md-line-height: 1.6;
   --md-heading-scale: 1;
-  --md-letter-spacing: -0.008em;
-  --md-page-padding: 48px;
-  --md-paragraph-spacing: 1.3em;
-  --md-radius: 12px;
-  --md-highlight-background: #f2da94;
-  --md-highlight-text: #382d1f;
+  --md-letter-spacing: 0em;
+  --md-heading-weight: 600;
+  --md-heading-style: normal;
+  --md-heading-letter-spacing: 0em;
+  --md-emphasis-weight: 600;
+  --md-code-scale: 0.92;
+  --md-page-padding: 28px;
+  --md-paragraph-spacing: 1em;
+  --md-radius: 4px;
+  --md-highlight-background: #fff1a8;
+  --md-highlight-text: #333333;
+
+  /* Vertical rhythm. Block elements keep the body font size, so this em
+     value resolves to the same distance everywhere. */
+  --md-block-space: calc(var(--md-paragraph-spacing) * 1.25);
 
   /* Colors */
-  --md-page: #faf9f6;
-  --md-text: #303934;
-  --md-heading: #1d332a;
-  --md-muted: #647067;
-  --md-accent: #37775e;
-  --md-link: #246a53;
-  --md-line: #dedfd7;
-  --md-surface: #f0f1eb;
-  --md-surface-alt: #f5f5f0;
-  --md-code-surface: #e9ede7;
-  --md-accent-soft: #edf4ee;
-  --md-image-shadow: 0 12px 38px rgba(31, 51, 39, 0.09);
-  --md-task-complete: #606d64;
-  --md-task-size: 1em;
-  --md-task-gutter: 1.65em;
+  --md-page: #ffffff;
+  --md-text: #333333;
+  --md-heading: #1f1f1f;
+  --md-muted: #616161;
+  --md-accent: #005fb8;
+  --md-link: #005fb8;
+  --md-line: #e5e5e5;
+  --md-surface: #f3f3f3;
+  --md-surface-alt: #f8f8f8;
+  --md-code-surface: #f3f3f3;
+  --md-accent-soft: #f6f6f6;
+  --md-image-shadow: none;
+  --md-task-complete: #616161;
+  --md-task-size: 0.92em;
+  --md-task-gutter: 1.5em;
   --md-focus: var(--vscode-focusBorder, var(--md-accent));
   color-scheme: light;
 
@@ -52,7 +61,7 @@ body.vscode-body {
   max-width: none;
   min-height: 100vh;
   margin: 0;
-  padding: var(--md-page-padding) clamp(20px, 5vw, var(--md-page-padding)) 110px;
+  padding: var(--md-page-padding) clamp(20px, 5vw, var(--md-page-padding)) 96px;
   background: var(--md-page);
   color: var(--md-text);
   font-family: var(--md-font-body);
@@ -61,6 +70,7 @@ body.vscode-body {
   line-height: var(--md-line-height);
   letter-spacing: var(--md-letter-spacing);
   -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
 }
 
@@ -69,19 +79,20 @@ body.vscode-body {
    ============================================================ */
 
 body.vscode-body.vscode-dark {
-  --md-page: #191f1c;
-  --md-text: #dbe3dc;
-  --md-heading: #f0f4ee;
-  --md-muted: #a9baae;
-  --md-accent: #8bc8a9;
-  --md-link: #a1ddbf;
-  --md-line: #37433b;
-  --md-surface: #232d27;
-  --md-surface-alt: #202923;
-  --md-code-surface: #252f29;
-  --md-accent-soft: #24352c;
-  --md-image-shadow: 0 16px 42px rgba(0, 0, 0, 0.26);
-  --md-task-complete: var(--md-muted);
+  --md-page: #1f1f1f;
+  --md-text: #cccccc;
+  --md-heading: #e7e7e7;
+  --md-muted: #9d9d9d;
+  --md-accent: #4daafc;
+  --md-link: #4daafc;
+  --md-line: #3c3c3c;
+  --md-surface: #2b2b2b;
+  --md-surface-alt: #252525;
+  --md-code-surface: #181818;
+  --md-accent-soft: #262626;
+  --md-task-complete: #a0a0a0;
+  --md-highlight-background: #5c4a12;
+  --md-highlight-text: #f5ecc9;
   color-scheme: dark;
 }
 
@@ -117,7 +128,7 @@ body.vscode-body.vscode-high-contrast-light {
 }
 
 /* ============================================================
-   03. HEADINGS - EDITORIAL HIERARCHY
+   03. HEADINGS
    ============================================================ */
 
 .vscode-body .markdown-body h1,
@@ -131,77 +142,46 @@ body.vscode-body.vscode-high-contrast-light {
   background: transparent;
   color: var(--md-heading);
   font-family: var(--md-font-heading);
-  letter-spacing: -0.028em;
+  font-weight: var(--md-heading-weight);
+  font-style: var(--md-heading-style);
+  letter-spacing: var(--md-heading-letter-spacing);
   line-height: 1.25;
   text-wrap: balance;
 }
 
 .vscode-body .markdown-body h1 {
-  position: relative;
-  margin: 0 0 1em;
-  padding-bottom: 28px;
-  font-family: var(--md-font-heading);
-  font-size: calc(clamp(2.45rem, 4.5vw, 3.45rem) * var(--md-heading-scale));
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.045em;
-}
-
-/* Small accent line beneath the document title. */
-.vscode-body .markdown-body h1::after {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 52px;
-  height: 3px;
-  border-radius: 99px;
-  background: var(--md-accent);
-  content: "";
+  margin: 1.1em 0 0.6em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--md-line);
+  font-size: calc(2em * var(--md-heading-scale));
 }
 
 .vscode-body .markdown-body h2 {
-  margin: 2.5em 0 0.75em;
-  padding-top: 0.72em;
-  border-top: 1px solid var(--md-line);
-  font-family: var(--md-font-heading);
-  font-size: calc(clamp(1.65rem, 2.8vw, 2.05rem) * var(--md-heading-scale));
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  margin: 1.4em 0 0.6em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--md-line);
+  font-size: calc(1.5em * var(--md-heading-scale));
 }
 
 .vscode-body .markdown-body h3 {
-  margin: 2.1em 0 0.65em;
-  font-family: var(--md-font-heading);
-  font-size: calc(1.23rem * var(--md-heading-scale));
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  margin: 1.5em 0 0.55em;
+  font-size: calc(1.25em * var(--md-heading-scale));
 }
 
 .vscode-body .markdown-body h4 {
-  margin: 1.85em 0 0.55em;
-  font-size: calc(1.04rem * var(--md-heading-scale));
-  font-weight: 750;
+  margin: 1.6em 0 0.5em;
+  font-size: calc(1.05em * var(--md-heading-scale));
 }
 
 .vscode-body .markdown-body h5,
 .vscode-body .markdown-body h6 {
-  margin: 1.7em 0 0.55em;
-  font-size: calc(0.84rem * var(--md-heading-scale));
-  font-weight: 750;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
+  margin: 1.6em 0 0.5em;
+  font-size: calc(0.92em * var(--md-heading-scale));
+  text-transform: none;
 }
 
 .vscode-body .markdown-body h6 {
   color: var(--md-muted);
-}
-
-/* A slightly larger introductory paragraph directly under H1. */
-.vscode-body .markdown-body > h1 + p {
-  max-width: 68ch;
-  color: var(--md-muted);
-  font-size: 1.13em;
-  line-height: 1.75;
 }
 
 /* ============================================================
@@ -217,7 +197,7 @@ body.vscode-body.vscode-high-contrast-light {
 .vscode-body .markdown-body strong,
 .vscode-body .markdown-body b {
   color: var(--md-heading);
-  font-weight: 720;
+  font-weight: var(--md-emphasis-weight);
 }
 
 .vscode-body .markdown-body em {
@@ -227,9 +207,9 @@ body.vscode-body.vscode-high-contrast-light {
 .vscode-body .markdown-body a[href] {
   color: var(--md-link);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--md-link) 48%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--md-link) 40%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.18em;
 }
 
 .vscode-body .markdown-body a[href]:hover {
@@ -252,13 +232,17 @@ body.vscode-body.vscode-high-contrast-light {
   color: var(--md-highlight-text);
 }
 
-.vscode-body .markdown-body del {
+/* A fine, quiet strike line rather than a heavy bar through the text. */
+.vscode-body .markdown-body :is(del, s) {
   color: var(--md-muted);
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 /* The original muted color remains on the page; tinted surfaces need the
    slightly stronger muted tone also used for completed tasks. */
-.vscode-body .markdown-body :is(blockquote, details, table) :is(del, small, figcaption, h6) {
+.vscode-body .markdown-body :is(blockquote, details, table) :is(del, s, small, figcaption, h6) {
   color: var(--md-task-complete);
 }
 
@@ -268,29 +252,30 @@ body.vscode-body.vscode-high-contrast-light {
 
 .vscode-body .markdown-body ul,
 .vscode-body .markdown-body ol {
-  margin: 0 0 1.5em;
-  padding-left: 1.65em;
+  margin: 0 0 var(--md-paragraph-spacing);
+  padding-left: 1.6em;
 }
 
 .vscode-body .markdown-body li {
-  margin: 0.3em 0;
-  padding-left: 0.2em;
-  line-height: 1.7;
+  margin: 0.25em 0;
+  padding-left: 0.15em;
+  line-height: var(--md-line-height);
 }
 
 .vscode-body .markdown-body li::marker {
-  color: var(--md-accent);
-  font-weight: 750;
+  color: var(--md-muted);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .vscode-body .markdown-body li > ul,
 .vscode-body .markdown-body li > ol {
-  margin-top: 0.6em;
-  margin-bottom: 0.8em;
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
 }
 
 .vscode-body .markdown-body li > p {
-  margin-bottom: 0.55em;
+  margin-bottom: 0.5em;
 }
 
 /* Keep mixed lists consistent with other task-list renderers. */
@@ -299,7 +284,7 @@ body.vscode-body.vscode-high-contrast-light {
 }
 
 .vscode-body .markdown-body .contains-task-list .contains-task-list {
-  padding-inline-start: 1.65em;
+  padding-inline-start: var(--md-task-gutter);
 }
 
 /* Only renderer-marked task items lose their bullet/number. The checkbox sits
@@ -319,26 +304,30 @@ body.vscode-body.vscode-high-contrast-light {
   width: var(--md-task-size);
   height: var(--md-task-size);
   margin-block: 0;
-  margin-inline: calc(-1 * var(--md-task-gutter)) 0.4em;
-  border: 1.5px solid var(--md-accent);
+  /* The trailing space in the markup is about 0.25em wide. */
+  margin-inline: calc(-1 * var(--md-task-gutter)) calc(var(--md-task-gutter) - var(--md-task-size) - 0.25em);
+  border: 1.5px solid color-mix(in srgb, var(--md-accent) 70%, var(--md-muted));
   border-radius: 3px;
   background: var(--md-page);
-  vertical-align: -0.08em;
+  /* Center the box on the lowercase letters. */
+  vertical-align: calc(0.3em - var(--md-task-size) / 2);
   opacity: 1;
 }
 
 .vscode-body .markdown-body input.task-list-item-checkbox:checked {
+  border-color: var(--md-accent);
   background: var(--md-accent);
 }
 
 .vscode-body .markdown-body input.task-list-item-checkbox:checked::before {
   position: absolute;
-  inset-block-start: 0.08em;
-  inset-inline-start: 0.26em;
-  width: 0.25em;
-  height: 0.5em;
+  inset-block-start: 10%;
+  inset-inline-start: 32%;
+  width: 28%;
+  height: 54%;
+  box-sizing: border-box;
   border: solid var(--md-page);
-  border-width: 0 0.12em 0.12em 0;
+  border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   content: "";
 }
@@ -361,14 +350,14 @@ body.vscode-body.vscode-high-contrast-light {
 }
 
 /* ============================================================
-   06. BLOCKQUOTES - SOFT EDITORIAL CALLOUTS
+   06. BLOCKQUOTES
    ============================================================ */
 
 .vscode-body .markdown-body blockquote {
-  margin: 2em 0;
-  padding: 20px 26px;
+  margin: 0 0 var(--md-block-space);
+  padding: 0.5em 1em;
   border: 0;
-  border-left: 3px solid var(--md-accent);
+  border-left: 3px solid color-mix(in srgb, var(--md-accent) 55%, var(--md-line));
   border-radius: 0 var(--md-radius) var(--md-radius) 0;
   background: var(--md-accent-soft);
   color: var(--md-text);
@@ -378,41 +367,38 @@ body.vscode-body.vscode-high-contrast-light {
   margin-bottom: 0;
 }
 
-.vscode-body .markdown-body blockquote > p {
-  font-family: var(--md-font-heading);
-  font-size: 1.16em;
-  font-style: italic;
-  line-height: 1.65;
-}
-
 /* ============================================================
-   07. CODE - READABLE IN BOTH THEMES
+   07. CODE - SIZED TO THE BODY TEXT
    ============================================================ */
 
+/* Monospace faces look larger than text faces at the same size, so code
+   follows --md-code-scale. The pre keeps the body size for even spacing. */
 .vscode-body .markdown-body :not(pre) > code {
-  padding: 0.2em 0.42em;
-  border: 1px solid var(--md-line);
-  border-radius: 5px;
+  padding: 0.12em 0.36em;
+  border: 0;
+  border-radius: calc(var(--md-radius) * 0.75);
   background: var(--md-code-surface);
   color: var(--md-heading);
   font-family: var(--md-font-mono);
-  font-size: 0.83em;
+  font-size: calc(var(--md-code-scale) * 1em);
+  letter-spacing: 0;
   overflow-wrap: anywhere;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
 .vscode-body .markdown-body pre {
-  margin: 1.7em 0 2em;
-  padding: 22px 24px;
+  margin: 0 0 var(--md-block-space);
+  padding: 0.85em 1.1em;
   border: 1px solid var(--md-line);
   border-radius: var(--md-radius);
   background: var(--md-code-surface);
   color: var(--md-text);
   box-shadow: none;
   overflow-x: auto;
-  font-size: 0.9em;
-  line-height: 1.65;
+  font-size: 1em;
+  line-height: 1.55;
+  letter-spacing: 0;
   tab-size: 2;
 }
 
@@ -426,7 +412,7 @@ body.vscode-body.vscode-high-contrast-light {
   background: transparent;
   color: inherit;
   font-family: var(--md-font-mono);
-  font-size: 1em;
+  font-size: calc(var(--md-code-scale) * 1em);
   font-weight: 400;
   line-height: inherit;
   white-space: pre;
@@ -439,43 +425,45 @@ body.vscode-body.vscode-high-contrast-light {
 
 .vscode-body .markdown-body kbd {
   display: inline-block;
-  padding: 0.12em 0.42em;
+  padding: 0.1em 0.4em;
   border: 1px solid var(--md-line);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--md-surface);
   color: var(--md-text);
   font-family: var(--md-font-mono);
-  font-size: 0.8em;
+  font-size: calc(var(--md-code-scale) * 0.9em);
+  line-height: 1.3;
 }
 
 /* ============================================================
-   08. TABLES - DELIBERATE SPACING & SUBTLE STRIPING
+   08. TABLES
    ============================================================ */
 
 .vscode-body .markdown-body table {
   box-sizing: border-box;
   display: block;
   width: fit-content;
-  min-width: 100%;
   max-width: 100%;
-  margin: 1.8em 0 2em;
+  margin: 0 0 var(--md-block-space);
   border: 1px solid var(--md-line);
   border-collapse: separate;
   border-spacing: 0;
   border-radius: var(--md-radius);
   background: transparent;
   overflow-x: auto;
-  font-size: 0.92em;
-  line-height: 1.55;
 }
 
 .vscode-body .markdown-body th,
 .vscode-body .markdown-body td {
-  padding: 12px 16px;
+  padding: 0.5em 0.9em;
   border: 0;
   border-bottom: 1px solid var(--md-line);
   color: var(--md-text);
+  font-size: 0.94em;
+  line-height: 1.5;
+  /* Wide tables scroll instead of splitting words into letters. */
+  overflow-wrap: break-word;
   text-align: left;
   vertical-align: top;
 }
@@ -483,10 +471,9 @@ body.vscode-body.vscode-high-contrast-light {
 .vscode-body .markdown-body th {
   background: var(--md-surface);
   color: var(--md-heading);
-  font-size: 0.81em;
-  font-weight: 780;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
+  font-weight: var(--md-emphasis-weight);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .vscode-body .markdown-body tbody tr:nth-child(even) {
@@ -511,23 +498,22 @@ body.vscode-body.vscode-high-contrast-light {
   max-width: 100%;
   height: auto;
   box-sizing: border-box;
-  margin: 1.8em auto;
-  border: 1px solid var(--md-line);
+  margin: var(--md-block-space) auto;
   border-radius: var(--md-radius);
   box-shadow: var(--md-image-shadow);
 }
 
 .vscode-body .markdown-body hr {
   height: 1px;
-  margin: 3em 0;
+  margin: calc(var(--md-block-space) * 1.6) 0;
   overflow: hidden;
   border: 0;
-  background: linear-gradient(90deg, var(--md-accent), var(--md-line) 38%, transparent);
+  background: var(--md-line);
 }
 
 .vscode-body .markdown-body details {
-  margin: 1.5em 0;
-  padding: 14px 18px;
+  margin: 0 0 var(--md-block-space);
+  padding: 0.6em 1em;
   border: 1px solid var(--md-line);
   border-radius: var(--md-radius);
   background: var(--md-surface-alt);
@@ -535,12 +521,12 @@ body.vscode-body.vscode-high-contrast-light {
 
 .vscode-body .markdown-body details > summary {
   color: var(--md-heading);
-  font-weight: 720;
+  font-weight: var(--md-emphasis-weight);
   cursor: pointer;
 }
 
 .vscode-body .markdown-body details[open] > summary {
-  margin-bottom: 1em;
+  margin-bottom: 0.6em;
 }
 
 .vscode-body .markdown-body details > :last-child {
@@ -555,40 +541,123 @@ body.vscode-body.vscode-high-contrast-light {
 }
 
 .vscode-body .markdown-body ::selection {
-  background: var(--md-accent-soft);
+  background: color-mix(in srgb, var(--md-accent) 22%, transparent);
   color: var(--md-heading);
 }
 
 /* ============================================================
-   10. NARROW PREVIEW PANES
+   10. EDITORIAL THEMES - ELEGANT, PAPER, MIDNIGHT
+   ============================================================ */
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) {
+  --md-image-shadow: 0 10px 32px rgba(31, 51, 39, 0.08);
+}
+
+.vscode-body.vscode-dark:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) {
+  --md-image-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+}
+
+/* Cormorant's small lowercase letters suit a slightly smaller checkbox. */
+.vscode-body[data-em-theme="elegant"] {
+  --md-task-size: 0.82em;
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h1 {
+  position: relative;
+  margin: 0 0 0.75em;
+  padding-bottom: 0.45em;
+  border-bottom: 0;
+  font-size: calc(clamp(2em, 4.2vw, 2.5em) * var(--md-heading-scale));
+  line-height: 1.15;
+}
+
+/* Small accent line beneath the document title. */
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h1::after {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 1px;
+  background: var(--md-accent);
+  content: "";
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h2 {
+  margin: 1.7em 0 0.55em;
+  padding: 0.6em 0 0;
+  border-top: 1px solid var(--md-line);
+  border-bottom: 0;
+  font-size: calc(1.55em * var(--md-heading-scale));
+}
+
+/* A rule already separates the section; skip the second line. */
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body hr + h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h3 {
+  margin-top: 1.6em;
+  font-size: calc(1.28em * var(--md-heading-scale));
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h4 {
+  font-size: calc(1.1em * var(--md-heading-scale));
+}
+
+/* A slightly larger introductory paragraph directly under H1. */
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body > h1 + p {
+  max-width: 64ch;
+  color: var(--md-muted);
+  font-size: 1.08em;
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body blockquote {
+  padding: 0.9em 1.3em;
+  border-left-width: 2px;
+  border-left-color: var(--md-accent);
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body blockquote > p {
+  font-family: var(--md-font-heading);
+  font-size: 1.05em;
+  font-style: italic;
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body hr {
+  margin: calc(var(--md-block-space) * 2) 0;
+  background: linear-gradient(90deg, var(--md-accent), var(--md-line) 38%, transparent);
+}
+
+.vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body img {
+  border: 1px solid var(--md-line);
+}
+
+/* ============================================================
+   11. NARROW PREVIEW PANES
    ============================================================ */
 
 @media (max-width: 700px) {
   body.vscode-body {
-    padding: 28px 20px 72px;
-    font-size: var(--md-font-size);
+    padding: 24px 20px 72px;
   }
 
-  .vscode-body .markdown-body h1 {
-    font-size: calc(2.4rem * var(--md-heading-scale));
+  .vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h1 {
+    font-size: calc(1.9em * var(--md-heading-scale));
   }
 
-  .vscode-body .markdown-body h2 {
-    margin-top: 2.1em;
-    font-size: calc(1.7rem * var(--md-heading-scale));
+  .vscode-body:is([data-em-theme="elegant"], [data-em-theme="paper"], [data-em-theme="midnight"]) .markdown-body h2 {
+    font-size: calc(1.4em * var(--md-heading-scale));
   }
 
   .vscode-body .markdown-body pre {
-    padding: 16px 18px;
-  }
-
-  .vscode-body .markdown-body blockquote {
-    padding: 16px 20px;
+    padding: 0.75em 0.9em;
   }
 }
 
 /* ============================================================
-   11. HIGH CONTRAST & SYSTEM FORCED COLORS
+   12. HIGH CONTRAST & SYSTEM FORCED COLORS
    ============================================================ */
 
 body.vscode-body.vscode-high-contrast {

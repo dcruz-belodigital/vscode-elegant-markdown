@@ -1,6 +1,6 @@
 # Testing Elegant Markdown
 
-Use Node 22+ and install the development dependencies with `npm install`.
+Use Node 22+ and install the development dependencies with `npm ci`.
 
 ```sh
 npm run build
@@ -12,53 +12,39 @@ npm run package
 npm run verify:vsix
 ```
 
-The static suite checks parsed source positions, checkbox edits, stale messages,
-CRLF preservation, disabled tasks, auto-save, settings scopes, native-preview
-configuration, Restricted Mode, bundled runtime loading, and preset contrast.
-It also executes the bundled preview script in jsdom to check initialization,
-HTML sanitization, control persistence, checkbox messaging, focus restoration,
-custom CSS, theme changes, and copy/source actions. These DOM checks do not
-measure visual layout or replace browser checks.
-Extension protocol tests use a VS Code API mock; they do not replace native
-Extension Development Host checks.
+The static suite checks the read-only task plugin (nested, quoted, numbered,
+CRLF, code and HTML look-alikes, escaped labels), theme resolution and custom
+setting sanitizing, preset contrast, the contributed commands and settings, the
+settings marker passed to the preview, Restricted Mode, and that the packaged
+bundle loads without npm modules. Extension tests use a VS Code API mock.
 
-The browser suite loads the actual webview shell, bundled script, and CSS in
-Chromium. It checks rendering, layout, safe HTML handling, settings messages,
-checkbox messages, keyboard interaction, appearance changes, and custom CSS.
-Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing compatible browser.
-Screenshots are written to `test-results/`.
+The browser suite renders `samples/elegant.md` in Chromium in a page shaped like
+VS Code's preview: a baseline preview stylesheet, then this extension's fonts,
+`style.css`, and preview script. It checks bundled fonts, heading styles, layout
+at 320px and 1280px, contained table and code overflow, appearance, custom CSS,
+high contrast, and task alignment next to another checkbox extension's CSS.
+Set `VSCODE_MARKDOWN_CSS` to VS Code's `markdown-language-features/media/markdown.css`
+to test against the real preview stylesheet, and `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+to use an installed Chrome. Screenshots are written to `test-results/`.
 
-## Native VS Code checks
+## Checks in VS Code
 
 1. Press F5. The development host opens `samples/elegant.md`.
-2. Open the Elegant Markdown preview using the title icon, both shortcuts, and
-   the commands. Press each shortcut again from the focused preview to return to
-   source, then once more to reuse its preview. Test multiple Markdown documents,
-   moved source tabs, and restored previews. Check a task with a mouse and with Tab/Space; verify the correct
-   source line changes. Use Source, then Undo and Redo. Save and reopen the file.
-3. Repeat with nested, numbered, quoted, loose, uppercase, repeated-label, and
-   CRLF tasks. Code examples must not get source checkboxes. Test an untitled
-   Markdown document before and after saving it.
-4. Edit source text while preview is visible. Verify refresh retains scroll and
-   task focus. Test rapid clicks on different tasks and externally changed files.
-5. Choose each theme in light and dark VS Code modes. Try fixed Light/Dark,
-   native high-contrast themes, and an OS forced-colors environment.
-6. Customize all font, layout, light/dark color, and CSS controls. Verify changes
-   save at User, Workspace, and Folder scopes and survive reload. Set a folder
-   override, edit a user preference, and verify the override status appears.
-7. Switch from Custom to a preset and back; custom values must remain. Reset the
-   custom theme. In Restricted Mode, CSS must not apply.
-8. Test Outline, duplicate/Unicode anchors, details, Copy, local file/image links,
-   external links, double-clicking to source, and saved preview restoration.
-9. Use a narrow pane (320 px), a normal pane, and a wide pane. Tables and long code
-   should scroll within their containers; the page should not overflow sideways.
-10. Open the built-in Markdown preview. Its theme and resource-scoped settings
-    should match; its task checkboxes should be disabled. Other native Markdown
-    plugins should still work.
-11. Install the generated VSIX in a clean profile with no checkbox extension.
-    Verify `personal.elegant-markdown` is listed and all runtime assets load.
+2. Run **Markdown: Open Preview to the Side**. The Clean theme applies, with
+   styled, read-only task checkboxes.
+3. Run **Elegant Markdown: Select Theme** and pick each theme; the open preview
+   updates without reopening. Try light, dark, and high-contrast color themes,
+   and `elegantMarkdown.appearance` set to `light` and `dark`.
+4. Set a custom theme with typography, layout, colors, and CSS at User, Workspace,
+   and Folder scope. In Restricted Mode, custom CSS must not apply.
+5. Use a narrow and a wide preview. Tables and long code scroll inside their
+   blocks; the page never scrolls sideways.
+6. Disable the extension and reload: the preview returns to VS Code's own style.
+7. Install the generated VSIX in a clean profile and confirm
+   `dcruz-belodigital.elegant-markdown` is listed and fonts load offline.
 
-For an automated native activation check:
+For an automated activation check, quit VS Code first (otherwise `code` hands
+the command to the open window and the test doesn't run), then:
 
 ```sh
 code --user-data-dir /tmp/elegant-markdown-test-user \
@@ -67,7 +53,5 @@ code --user-data-dir /tmp/elegant-markdown-test-user \
   --extensionTestsPath="$PWD/tests/vscode"
 ```
 
-The small native suite writes `test-results/vscode-smoke.json`. It validates real
-activation, contribution registration, native Markdown rendering, and preview
-creation. Interactive mouse, visual, and source undo checks still need the manual
-steps above.
+It writes `test-results/vscode-smoke.json` after checking activation, the
+contributed commands, and native Markdown rendering.

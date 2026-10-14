@@ -3,8 +3,10 @@
   "displayName": "Elegant Markdown",
   "description": "A simple Markdown styler for VS Code's built-in preview, with elegant themes and easy customization.",
   "version": "0.1.0",
-  "publisher": "personal",
+  "preview": true,
+  "publisher": "dcruz-belodigital",
   "license": "MIT",
+  "icon": "media/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/dcruz-belodigital/vscode-elegant-markdown.git"
@@ -18,27 +20,24 @@
     "node": ">=22"
   },
   "categories": [
+    "Visualization",
     "Other"
   ],
   "keywords": [
     "markdown",
-    "preview",
-    "styler",
-    "css",
+    "markdown preview",
     "theme",
     "typography",
-    "checkbox",
-    "reading"
+    "reading",
+    "styler",
+    "css",
+    "dark mode"
   ],
   "galleryBanner": {
     "color": "#191f1c",
     "theme": "dark"
   },
   "main": "./out/extension.cjs",
-  "activationEvents": [
-    "onLanguage:markdown",
-    "onWebviewPanel:elegantMarkdown.preview"
-  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": true
@@ -47,6 +46,7 @@
   },
   "contributes": {
     "markdown.previewStyles": [
+      "./media/fonts/fonts.css",
       "./style.css"
     ],
     "markdown.previewScripts": [
@@ -55,69 +55,14 @@
     "markdown.markdownItPlugins": true,
     "commands": [
       {
-        "command": "elegantMarkdown.openPreview",
-        "title": "Open Preview",
-        "category": "Elegant Markdown",
-        "icon": "$(open-preview)"
-      },
-      {
-        "command": "elegantMarkdown.openPreviewToSide",
-        "title": "Open Preview to the Side",
-        "category": "Elegant Markdown",
-        "icon": "$(open-preview)"
-      },
-      {
-        "command": "elegantMarkdown.togglePreview",
-        "title": "Toggle Preview / Source",
-        "category": "Elegant Markdown"
-      },
-      {
         "command": "elegantMarkdown.selectTheme",
         "title": "Select Theme",
-        "category": "Elegant Markdown",
-        "icon": "$(symbol-color)"
-      },
-      {
-        "command": "elegantMarkdown.customize",
-        "title": "Customize Theme",
-        "category": "Elegant Markdown",
-        "icon": "$(settings-gear)"
+        "category": "Elegant Markdown"
       },
       {
         "command": "elegantMarkdown.openSettings",
         "title": "Open Settings",
         "category": "Elegant Markdown"
-      }
-    ],
-    "menus": {
-      "editor/title": [
-        {
-          "command": "elegantMarkdown.openPreviewToSide",
-          "when": "editorLangId == markdown",
-          "group": "navigation@1"
-        }
-      ],
-      "editor/context": [
-        {
-          "command": "elegantMarkdown.openPreviewToSide",
-          "when": "editorLangId == markdown",
-          "group": "navigation@10"
-        }
-      ]
-    },
-    "keybindings": [
-      {
-        "command": "elegantMarkdown.togglePreview",
-        "key": "ctrl+shift+v",
-        "mac": "cmd+shift+v",
-        "when": "editorLangId == markdown || activeWebviewPanelId == 'elegantMarkdown.preview'"
-      },
-      {
-        "command": "elegantMarkdown.togglePreview",
-        "key": "ctrl+k v",
-        "mac": "cmd+k v",
-        "args": { "toSide": true },
-        "when": "editorLangId == markdown || activeWebviewPanelId == 'elegantMarkdown.preview'"
       }
     ],
     "configuration": {
@@ -126,20 +71,22 @@
         "elegantMarkdown.theme": {
           "type": "string",
           "enum": [
+            "clean",
             "elegant",
             "paper",
             "midnight",
             "custom"
           ],
           "enumDescriptions": [
-            "Warm paper, green accents, and editorial serif headings.",
-            "Clean pages, blue accents, and modern sans serif headings.",
-            "Charcoal pages, lavender accents, and understated typography.",
-            "Your own theme, built on any of the three presets."
+            "Simple system typography and neutral colors, close to VS Code's own preview.",
+            "Warm ivory, fine Cormorant Garamond text, and flowing italic headings.",
+            "Natural paper, quiet ink, and Literata book typography.",
+            "Deep navy, moonlight blue, and soft Manrope typography.",
+            "Your own theme, built on any of the four presets."
           ],
-          "default": "elegant",
+          "default": "clean",
           "scope": "resource",
-          "description": "Theme for Elegant Markdown and the built-in Markdown preview."
+          "description": "Theme for VS Code's Markdown preview."
         },
         "elegantMarkdown.appearance": {
           "type": "string",
@@ -150,26 +97,14 @@
           ],
           "default": "auto",
           "scope": "resource",
-          "description": "Follow VS Code, or use a light or dark page. High contrast always follows VS Code."
-        },
-        "elegantMarkdown.tasks.enabled": {
-          "type": "boolean",
-          "default": true,
-          "scope": "resource",
-          "description": "Allow checking and unchecking tasks in the Elegant Markdown preview."
-        },
-        "elegantMarkdown.tasks.autoSave": {
-          "type": "boolean",
-          "default": false,
-          "scope": "resource",
-          "description": "Save the source file after checkbox edits. Otherwise edits follow normal VS Code save behavior. Untitled documents are never auto-saved."
+          "description": "Follow VS Code, or always use a light or dark page. High contrast always follows VS Code."
         },
         "elegantMarkdown.custom": {
           "type": "object",
           "default": {},
           "scope": "resource",
           "additionalProperties": false,
-          "markdownDescription": "Custom theme overrides. Use **Elegant Markdown: Customize Theme** for a visual editor. Select the `custom` theme to apply these values.",
+          "markdownDescription": "Custom theme overrides. Select the `custom` theme to apply them. Omitted values come from `baseTheme`.",
           "properties": {
             "typography": {
               "type": "object",
@@ -194,6 +129,34 @@
                   "type": "number",
                   "minimum": -0.05,
                   "maximum": 0.15
+                },
+                "headingWeight": {
+                  "type": "number",
+                  "minimum": 300,
+                  "maximum": 700
+                },
+                "headingStyle": {
+                  "type": "string",
+                  "enum": [
+                    "normal",
+                    "italic"
+                  ]
+                },
+                "headingLetterSpacing": {
+                  "type": "number",
+                  "minimum": -0.05,
+                  "maximum": 0.1
+                },
+                "emphasisWeight": {
+                  "type": "number",
+                  "minimum": 500,
+                  "maximum": 700
+                },
+                "codeScale": {
+                  "type": "number",
+                  "minimum": 0.6,
+                  "maximum": 1.2,
+                  "description": "Code size relative to body text."
                 },
                 "bodyFont": {
                   "type": "string",
@@ -390,11 +353,12 @@
             "baseTheme": {
               "type": "string",
               "enum": [
+                "clean",
                 "elegant",
                 "paper",
                 "midnight"
               ],
-              "default": "elegant"
+              "default": "clean"
             },
             "css": {
               "type": "string",
@@ -413,8 +377,8 @@
     "watch": "node scripts/build.mjs --watch",
     "check": "node scripts/check.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:static": "node --test tests/renderer.test.mjs tests/themes.test.mjs tests/extension.test.mjs tests/dom.test.mjs",
-    "test:browser": "node --test tests/preview.test.mjs",
+    "test:static": "node --test tests/renderer.test.mjs tests/themes.test.mjs tests/extension.test.mjs",
+    "test:browser": "node --test tests/styles.test.mjs",
     "test:setup": "playwright install chromium",
     "vscode:prepublish": "npm run build && npm run check",
     "package": "node scripts/package.mjs",
@@ -422,13 +386,10 @@
     "verify:vsix": "node scripts/verify-vsix.mjs",
     "package:offline": "node scripts/package-offline.mjs"
   },
-  "dependencies": {
-    "markdown-it": "14.1.0"
-  },
   "devDependencies": {
     "@vscode/vsce": "4.0.0",
     "esbuild": "0.25.9",
-    "playwright": "1.63.0",
-    "jsdom": "23.0.1"
+    "markdown-it": "14.1.0",
+    "playwright": "1.63.0"
   }
 }

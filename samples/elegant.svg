@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-label="Atelier editorial sample">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-label="Elegant Markdown editorial sample">
   <rect width="960" height="360" fill="#faf9f6"/>
   <path d="M80 90h52" stroke="#37775e" stroke-width="3"/>
-  <text x="80" y="180" font-family="Georgia, serif" font-size="72" fill="#1d332a">Atelier</text>
+  <text x="80" y="180" font-family="Georgia, serif" font-size="60" fill="#1d332a">Elegant Markdown</text>
   <text x="82" y="235" font-family="sans-serif" font-size="24" fill="#303934">A quiet space for words.</text>
   <path d="M700 80v200M740 80v200M780 80v200M820 80v200" stroke="#dedfd7"/>
 </svg>

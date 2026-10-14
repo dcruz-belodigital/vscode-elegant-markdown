@@ -1,6 +1,6 @@
 // Explicit offline packaging for a previously built extension. The normal
 // Marketplace packaging workflow remains @vscode/vsce (npm run package).
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 const checked = spawnSync(process.execPath, ['scripts/check.mjs'], { stdio: 'inherit' });
@@ -15,9 +15,10 @@ const xml = `<?xml version="1.0" encoding="utf-8"?>
 <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets>
 <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true"/>${manifest.icon ? `<Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${escape(manifest.icon)}" Addressable="true"/>` : ''}
 </Assets></PackageManifest>`;
-const contentTypes = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="cjs" ContentType="text/javascript"/><Default Extension="js" ContentType="text/javascript"/><Default Extension="css" ContentType="text/css"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>';
+const contentTypes = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="cjs" ContentType="text/javascript"/><Default Extension="js" ContentType="text/javascript"/><Default Extension="css" ContentType="text/css"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="woff2" ContentType="font/woff2"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>';
 const files = new Map([['[Content_Types].xml', Buffer.from(contentTypes)], ['extension.vsixmanifest', Buffer.from(xml)]]);
-for (const path of ['package.json', 'README.md', 'CHANGELOG.md', 'style.css', 'media/preview.css', 'out/extension.cjs', 'out/preview.js', 'out/native-preview.js', 'out/THIRD-PARTY-NOTICES.txt', 'samples/elegant.md', 'samples/atelier.svg', ...(manifest.icon ? [manifest.icon] : [])]) files.set(`extension/${path}`, readFileSync(path));
+for (const path of ['package.json', 'README.md', 'CHANGELOG.md', 'style.css', 'out/extension.cjs', 'out/native-preview.js', 'out/THIRD-PARTY-NOTICES.txt', 'samples/elegant.md', 'samples/elegant.svg', ...(manifest.icon ? [manifest.icon] : [])]) files.set(`extension/${path}`, readFileSync(path));
+for (const name of readdirSync('media/fonts')) files.set(`extension/media/fonts/${name}`, readFileSync(`media/fonts/${name}`));
 files.set('extension/LICENSE.txt', readFileSync('LICENSE'));
 const table = Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
 const crc32 = data => { let crc = 0xffffffff; for (const byte of data) crc = table[(crc ^ byte) & 255] ^ crc >>> 8; return (crc ^ 0xffffffff) >>> 0; };

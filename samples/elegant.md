@@ -1,7 +1,7 @@
 # Elegant Markdown
 
 A quiet, editorial reading experience. This document exercises typography, rich
-content, and GitHub-style task lists in the Elegant Markdown preview. Switch themes or choose Customize to make it yours.
+content, and GitHub-style task lists in VS Code's Markdown preview. Run Elegant Markdown: Select Theme to try another theme.
 
 ## Words and hierarchy
 
@@ -38,12 +38,12 @@ A short paragraph beneath a smaller heading.
 
 ## Tasks
 
-Click a checkbox in the Elegant Markdown preview to update this source document.
-Use Undo in the source editor to reverse a change, and save as usual.
+Task lists render as styled checkboxes. Completed tasks are quieter, and nested
+tasks keep their own state.
 
 - [ ] Unchecked task.
 - [x] Completed task.
-- [X] Uppercase completed task.
+- [x] Uppercase completed task.
 - [ ] A long task label with **emphasis**, a [link](#tasks), and `inline code` that
   wraps across several lines when the preview pane is narrow, while preserving
   alignment with the text of the first line and leaving the checkbox in its gutter.
@@ -95,7 +95,7 @@ Use Undo in the source editor to reverse a change, and save as usual.
 > A second paragraph in the quotation, with **emphasis** and a [link](#tasks).
 >
 > - A regular quoted list.
-> - [ ] A quoted task.
+> - [x] A quoted task.
 > - [x] A completed quoted task.
 
 ## Code
@@ -125,7 +125,7 @@ An intentionally long preformatted line: abcdefghijklmnopqrstuvwxyz 0123456789 a
 
 ## Images and details
 
-![An Elegant Markdown editorial sample in cream and green](atelier.svg)
+![An Elegant Markdown editorial sample in cream and green](elegant.svg)
 
 <details>
 <summary>Expandable note — focus with Tab and toggle with Enter</summary>

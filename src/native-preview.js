@@ -11,6 +11,7 @@ function apply() {
   const vars = variables(settings, document.body.classList.contains('vscode-dark'), contrast);
   for (const [key, value] of Object.entries(vars)) document.body.style.setProperty(key, value);
   applied = Object.keys(vars);
+  document.body.dataset.emTheme = settings.base;
   let style = document.getElementById('em-native-custom-css');
   if (!style) { style = document.createElement('style'); style.id = 'em-native-custom-css'; document.head.append(style); }
   const css = contrast || matchMedia('(forced-colors: active)').matches ? '' : settings.css;
